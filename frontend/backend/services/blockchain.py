@@ -11,6 +11,11 @@ async def create_ledger_event(
     document_hash: str | None = None,
     created_by: str | None = None,
 ):
+    """
+    Create a new tamper-evident ledger event.
+    """
+
+    # Get the latest event in the ledger
     previous_event = await db.ledger.find_one(
         {},
         sort=[("timestamp", -1)]
@@ -34,6 +39,7 @@ async def create_ledger_event(
         "created_by": created_by,
     }
 
+    # Generate hash for this event
     event_hash = sha256_hash(event_data)
 
     ledger_event = {
@@ -49,6 +55,10 @@ async def create_ledger_event(
 
 
 async def get_ledger_events():
+    """
+    Return all ledger events in chronological order.
+    """
+
     events = []
 
     cursor = db.ledger.find(
@@ -56,13 +66,19 @@ async def get_ledger_events():
     ).sort("timestamp", 1)
 
     async for event in cursor:
+
         event["_id"] = str(event["_id"])
+
         events.append(event)
 
     return events
 
 
 async def verify_ledger_chain():
+    """
+    Verify the integrity of the complete hash chain.
+    """
+
     events = await get_ledger_events()
 
     if not events:
@@ -76,7 +92,9 @@ async def verify_ledger_chain():
 
     for index, event in enumerate(events):
 
+        # Check previous hash connection
         if event.get("previous_hash") != previous_hash:
+
             return {
                 "valid": False,
                 "chain_length": len(events),
@@ -84,6 +102,7 @@ async def verify_ledger_chain():
                 "reason": "Previous hash mismatch"
             }
 
+        # Recreate the original event data
         event_data = {
             "screening_id": event["screening_id"],
             "event_type": event["event_type"],
@@ -100,7 +119,9 @@ async def verify_ledger_chain():
 
         calculated_hash = sha256_hash(event_data)
 
+        # Check current event hash
         if event.get("event_hash") != calculated_hash:
+
             return {
                 "valid": False,
                 "chain_length": len(events),

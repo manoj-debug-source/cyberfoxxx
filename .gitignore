@@ -7,7 +7,9 @@ ocr and mrz models/*.dll
 ocr and mrz models/*.jar
 ocr and mrz models/*.traineddata
 ocr and mrz models/*.pdf
-ocr and mrz models/tessdata/# Face authentication secrets
+ocr and mrz models/tessdata/
+
+# Face authentication secrets
 **/key.pem
 **/cert.pem
 
@@ -17,7 +19,9 @@ ocr and mrz models/tessdata/# Face authentication secrets
 
 # Local/test images
 **/id_test.jpg
-**/live_test.jpg# Environment
+**/live_test.jpg
+
+# Environment
 .env
 .env.*
 !.env.example
@@ -34,3 +38,10 @@ dist/
 
 # macOS
 .DS_Store
+# OCR development files
+ocr and mrz models/.ipynb_checkpoints/
+ocr and mrz models/Untitled*.ipynb
+
+# Generated Tesseract documentation
+ocr and mrz models/*.1.html
+ocr and mrz models/*.5.html
